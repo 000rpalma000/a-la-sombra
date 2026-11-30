@@ -405,6 +405,9 @@ class _RouteScreenState extends State<RouteScreen> {
       SnackBar(
         content: Text(texto),
         duration: const Duration(seconds: 6),
+        // Con botón, SnackBar se queda fijo salvo que se diga lo contrario
+        // (Flutter 3.29+): tapaba la parte de abajo de la pantalla.
+        persist: false,
         action: motivo == MotivoSinUbicacion.sinSenal
             ? SnackBarAction(label: l10n.retry, onPressed: _reintentarUbicacion)
             : SnackBarAction(
