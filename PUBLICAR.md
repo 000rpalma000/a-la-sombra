@@ -62,7 +62,7 @@ una cuenta de cada publicas todas las apps que quieras.
 
 ### Subir la build
 ```sh
-flutter build ipa --release --dart-define-from-file=dart_defines.json
+flutter build ipa --release
 open build/ios/archive/Runner.xcarchive   # Xcode → Distribute App → App Store Connect
 ```
 (o sube `build/ios/ipa/*.ipa` con la app **Transporter**).
@@ -111,8 +111,7 @@ firmado con la clave de debug no sirve para Google Play).
    móvil, descripción breve (80) y completa.
 4. Compila:
    ```sh
-   flutter build appbundle --release --build-name=1.0.0 --build-number=1 \
-       --dart-define-from-file=dart_defines.json
+   flutter build appbundle --release --build-name=1.0.0 --build-number=1
    ```
    (sube `--build-number` en cada envío: Google Play no acepta dos AAB con el
    mismo versionCode).
@@ -123,9 +122,9 @@ firmado con la clave de debug no sirve para Google Play).
 
 ## 3. Lista de comprobación antes de cada envío
 
-- [ ] `dart_defines.json` con la clave de MapTiler de **producción** (con el
-      plan gratuito de MapTiler hay un límite mensual de teselas: vigílalo
-      en su panel).
+- [ ] El mapa (OpenFreeMap) no necesita clave. Si cambias colores o capas
+      del estilo, sube `VERSION` en `tool/mapa/generar_estilo.py` (repo de
+      Terrazeo) y regenera `assets/map/estilo_mapa.json` en las dos apps.
 - [ ] Subir el número de build en `pubspec.yaml`.
 - [ ] `flutter test` y prueba rápida en un móvil real.
 - [ ] Capturas actualizadas si ha cambiado la interfaz.

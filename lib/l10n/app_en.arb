@@ -36,7 +36,7 @@
   "openSourceLicenses": "Open-source licenses",
   "aboutIntro": "Walking routes that seek shade — or sun — depending on the season.",
   "creditMap": "Streets and buildings: © OpenStreetMap contributors (ODbL), prepared by Lat41 Lab from Geofabrik extracts.",
-  "creditTiles": "Base map: © MapTiler · © OpenStreetMap contributors.",
+  "creditTiles": "Base map: © OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors.",
   "osmAttribution": "© OpenStreetMap contributors",
   "creditSun": "Sun position: algorithm by Jean Meeus.",
   "notNow": "Not now",

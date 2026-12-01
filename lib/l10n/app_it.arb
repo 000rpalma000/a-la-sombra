@@ -36,7 +36,7 @@
   "openSourceLicenses": "Licenze open source",
   "aboutIntro": "Percorsi a piedi che cercano l'ombra — o il sole — a seconda della stagione.",
   "creditMap": "Strade ed edifici: © contributori di OpenStreetMap (ODbL), preparati da Lat41 Lab da estratti Geofabrik.",
-  "creditTiles": "Mappa di base: © MapTiler · © contributori di OpenStreetMap.",
+  "creditTiles": "Mappa di base: © OpenFreeMap · © OpenMapTiles · © contributori di OpenStreetMap.",
   "osmAttribution": "© contributori di OpenStreetMap",
   "creditSun": "Posizione del sole: algoritmo di Jean Meeus.",
   "notNow": "Non ora",

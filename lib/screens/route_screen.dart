@@ -461,12 +461,7 @@ class _RouteScreenState extends State<RouteScreen> {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: MapConfig.urlTemplate,
-          userAgentPackageName: MapConfig.userAgent,
-          retinaMode: RetinaMode.isHighDensity(context),
-          tileProvider: MapConfig.proveedorTeselas(),
-        ),
+        MapConfig.capaFondo(),
         if (_ruta != null)
           PolylineLayer(
             polylines: [
@@ -529,8 +524,7 @@ class _RouteScreenState extends State<RouteScreen> {
               ),
           ],
         ),
-        ?MapConfig.logoProveedor(),
-        // Siempre visible, como pide OpenStreetMap (y el proveedor del mapa).
+        // Siempre visible, como piden OpenStreetMap y OpenFreeMap.
         Align(
           alignment: Alignment.bottomRight,
           child: IgnorePointer(
@@ -539,8 +533,7 @@ class _RouteScreenState extends State<RouteScreen> {
               color: const Color(0xB3FFFFFF),
               child: Text(
                 [
-                  if (MapConfig.atribucionTeselas.isNotEmpty)
-                    MapConfig.atribucionTeselas,
+                  MapConfig.atribucionTeselas,
                   AppLocalizations.of(context).osmAttribution,
                 ].join(' · '),
                 style: const TextStyle(fontSize: 10, color: Color(0xDD000000)),
