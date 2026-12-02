@@ -1,6 +1,6 @@
 # Política de privacidad — Alombra
 
-_Última actualización: 2026-09-04_
+_Última actualización: 2026-12-02_
 
 Alombra calcula rutas a pie que procuran ir por la sombra durante las horas
 de sol.
@@ -24,9 +24,11 @@ de sol.
 
 Para calcular una ruta, la app envía las coordenadas de la zona del recorrido a:
 
-- **OpenStreetMap / Overpass API** — para obtener las calles y los edificios.
-- **Servidor de teselas del mapa** (OpenStreetMap o el proveedor configurado) —
-  para cargar las imágenes del mapa.
+- **Servidor de datos de Lat41 Lab** (data.lat41lab.com, en Cloudflare) —
+  calles y edificios, preparados a partir de OpenStreetMap.
+- **OpenFreeMap** (tiles.openfreemap.org) — datos del mapa de fondo.
+
+La política completa y vigente es https://lat41lab.com/privacy.html.
 
 ## Permisos
 
@@ -50,7 +52,7 @@ hola@lat41lab.com
 
 # Privacy Policy — Alombra (English)
 
-_Last updated: 2026-09-04_
+_Last updated: 2026-12-02_
 
 "Alombra" computes walking routes that try to stay in the shade during
 daylight.
@@ -71,9 +73,11 @@ personal data on our own servers. No ads, no analytics, no tracking.
 
 To compute a route, the app sends the coordinates of the route area to:
 
-- **OpenStreetMap / Overpass API** — to fetch streets and buildings.
-- **Map tile server** (OpenStreetMap or the configured provider) — to load map
-  images.
+- **Lat41 Lab data server** (data.lat41lab.com, on Cloudflare) — streets
+  and buildings, prepared from OpenStreetMap.
+- **OpenFreeMap** (tiles.openfreemap.org) — background map data.
+
+The full, current policy is https://lat41lab.com/privacy.html.
 
 ## Permissions
 
