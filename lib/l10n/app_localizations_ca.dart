@@ -62,6 +62,10 @@ class AppLocalizationsCa extends AppLocalizations {
       'No s\'han pogut baixar les dades del mapa. Comprova la connexió i torna-ho a provar.';
 
   @override
+  String get outsideCoverage =>
+      'Aquí encara no tenim carrers ni edificis. Alombra funciona a Barcelona i a unes 140 ciutats d\'Europa.';
+
+  @override
   String get mapDataUnavailable =>
       'No s\'han pogut carregar els carrers i edificis d\'aquesta zona. Torna-ho a provar d\'aquí a una estona.';
 

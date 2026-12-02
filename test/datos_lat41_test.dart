@@ -75,7 +75,7 @@ void main() {
     expect(m.vacia(8276, 329), isFalse);
     expect(m.cubre(8270, 335), isTrue);
     expect(m.vacia(8270, 335), isTrue); // cubierta y sin nada: mar
-    expect(m.cubre(8082, -561), isFalse); // Madrid: por Overpass
+    expect(m.cubre(8082, -561), isFalse); // Madrid: fuera de esta cobertura de prueba
     expect(m.vacia(8082, -561), isFalse);
   });
 

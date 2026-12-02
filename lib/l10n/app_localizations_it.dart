@@ -62,6 +62,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile scaricare i dati della mappa. Controlla la connessione e riprova.';
 
   @override
+  String get outsideCoverage =>
+      'Qui non abbiamo ancora strade ed edifici. Alombra funziona a Barcellona e in circa 140 città europee.';
+
+  @override
   String get mapDataUnavailable =>
       'Non è stato possibile caricare le strade e gli edifici di questa zona. Riprova tra un po\'.';
 

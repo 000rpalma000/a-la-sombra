@@ -202,6 +202,12 @@ abstract class AppLocalizations {
   /// **'No se han podido descargar los datos del mapa. Revisa la conexión e inténtalo de nuevo.'**
   String get networkError;
 
+  /// No description provided for @outsideCoverage.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí todavía no tenemos calles ni edificios. Alombra funciona en Barcelona y en unas 140 ciudades de Europa.'**
+  String get outsideCoverage;
+
   /// No description provided for @mapDataUnavailable.
   ///
   /// In es, this message translates to:

@@ -16,6 +16,7 @@
   "noRoute": "Nessun percorso pedonale trovato tra quei punti.",
   "nightShortest": "È notte: viene mostrato il percorso più breve.",
   "networkError": "Impossibile scaricare i dati della mappa. Controlla la connessione e riprova.",
+  "outsideCoverage": "Qui non abbiamo ancora strade ed edifici. Alombra funziona a Barcellona e in circa 140 città europee.",
   "mapDataUnavailable": "Non è stato possibile caricare le strade e gli edifici di questa zona. Riprova tra un po'.",
   "statKm": "{value} km",
   "statM": "{value} m",

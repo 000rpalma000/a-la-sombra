@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
@@ -15,7 +15,6 @@ import '../models/shadow_map.dart';
 import '../models/tesela.dart';
 import '../models/walk_graph.dart';
 import 'datos_lat41.dart';
-import 'overpass.dart';
 
 /// Resultado de descargar el corredor de una ruta: viario + edificios.
 class CorredorOsm {
@@ -34,31 +33,34 @@ class CorredorOsm {
   });
 }
 
-/// Descarga de OpenStreetMap (Overpass) el viario peatonal y los edificios
-/// que rodean una ruta.
+/// Fuera de las ciudades con datos: no hay calles ni edificios.
+class FueraDeCobertura implements Exception {
+  @override
+  String toString() => 'Fuera de las ciudades con datos';
+}
+
+/// Descarga el viario peatonal y los edificios que rodean una ruta, de los
+/// datos propios de OpenStreetMap (`data.lat41lab.com`, ver [DatosLat41]).
+/// Ya no se usa Overpass.
 ///
 ///  - Los datos se piden y se guardan **por teselas** de ~550 m (como en
 ///    Terrazeo): dos rutas por la misma zona comparten caché, y la segunda
 ///    pasada a lo largo de la ruta casi nunca necesita red.
-///  - Overpass con reintentos y un servidor cada vez (ver [Overpass]).
+///  - Si la salida o la llegada caen fuera de las ciudades cubiertas, lanza
+///    [FueraDeCobertura].
 ///  - Caché en disco por tesela (14 días): calles y edificios apenas cambian.
 class OsmWalkService {
   OsmWalkService({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
 
-  late final _op = Overpass(_client, userAgent: _userAgent);
   late final _datos = DatosLat41(_client, directorio: _cacheDir);
-  static const _userAgent = 'alombra/1.0 (Flutter)';
 
   static const _highwaysCaminables =
       'footway|path|pedestrian|living_street|steps|residential|service|'
       'unclassified|tertiary|tertiary_link|secondary|secondary_link|track|road';
 
   static const Duration _ttlCache = Duration(days: 14);
-
-  /// Teselas por petición a Overpass (consultas pequeñas responden antes).
-  static const _teselasPorPeticion = 6;
 
   /// Formato de la caché: los ficheros que no empiezan así se borran.
   static const _prefijoCache = 'w1_';
@@ -88,17 +90,25 @@ class OsmWalkService {
         if (!guardadas.containsKey(t)) t,
     ];
     final porTesela = <Tesela, List<dynamic>>{...guardadas};
-    // Zonas con datos propios (Barcelona): de data.lat41lab.com.
-    if (faltan.isNotEmpty) porTesela.addAll(await _descargarPropias(faltan));
-    // El resto, o si eso ha fallado, de Overpass.
-    final aOverpass = [
-      for (final t in faltan)
-        if (!porTesela.containsKey(t)) t,
-    ];
-    for (var k = 0; k < aOverpass.length; k += _teselasPorPeticion) {
-      final lote = aOverpass.sublist(
-          k, math.min(k + _teselasPorPeticion, aOverpass.length));
-      porTesela.addAll(await _descargar(lote));
+    if (faltan.isNotEmpty) {
+      final m = await _datos.manifiesto();
+      if (m == null) {
+        throw const SocketException('lat41: sin manifiesto de datos');
+      }
+      bool cubre(LatLng p) {
+        final t = Tesela.de(p);
+        return m.cubre(t.i, t.j);
+      }
+
+      if (!cubre(polilinea.first) || !cubre(polilinea.last)) {
+        throw FueraDeCobertura();
+      }
+      // Las del borde que quedan fuera, sin nada (no se guardan).
+      for (final t in faltan) {
+        if (!m.cubre(t.i, t.j)) porTesela[t] = const [];
+      }
+      porTesela.addAll(await _descargarPropias(
+          [for (final t in faltan) if (m.cubre(t.i, t.j)) t], m));
     }
 
     // Una vía puede estar en varias teselas: se junta sin repetir.
@@ -137,7 +147,8 @@ class OsmWalkService {
     return ts;
   }
 
-  /// Grafo peatonal + edificios a partir de elementos de Overpass.
+  /// Grafo peatonal + edificios a partir de elementos de OSM (formato de
+  /// `DatosLat41.aElementos`).
   static CorredorOsm _construir(
     List<Map<String, dynamic>> elements,
     double alturaGlobalPorDefectoM, {
@@ -193,20 +204,18 @@ class OsmWalkService {
 
   static final _caminables = _highwaysCaminables.split('|').toSet();
 
-  /// Las de [ts] cubiertas por los datos propios, en paralelo (las vacías
-  /// no se piden). Las que fallan no aparecen en el resultado.
-  Future<Map<Tesela, List<dynamic>>> _descargarPropias(List<Tesela> ts) async {
-    final m = await _datos.manifiesto();
-    if (m == null) return {};
+  /// Las [ts] (todas cubiertas por [m]), en paralelo (las vacías no se
+  /// piden). Si falla alguna, lanza el primer error después de guardar las
+  /// que sí han llegado: la ruta sin una parte de las calles saldría mal, y
+  /// al reintentar solo se piden las que faltan.
+  Future<Map<Tesela, List<dynamic>>> _descargarPropias(
+      List<Tesela> ts, Manifiesto m) async {
     final dir = await _cacheDir();
     final res = <Tesela, List<dynamic>>{};
     final cron = Stopwatch()..start();
-    final propias = [
-      for (final t in ts)
-        if (m.cubre(t.i, t.j)) t,
-    ];
+    Object? error;
     await Future.wait([
-      for (final t in propias)
+      for (final t in ts)
         () async {
           try {
             final cuerpo =
@@ -221,13 +230,15 @@ class OsmWalkService {
             }
           } catch (e) {
             debugPrint('[lat41] ${t.clave}: $e');
+            error ??= e;
           }
         }(),
     ]);
-    if (propias.isNotEmpty) {
-      debugPrint('[lat41] ${res.length}/${propias.length} cuadrículas en '
+    if (ts.isNotEmpty) {
+      debugPrint('[lat41] ${res.length}/${ts.length} cuadrículas en '
           '${cron.elapsedMilliseconds} ms');
     }
+    if (error != null) throw error!;
     return res;
   }
 
@@ -240,67 +251,6 @@ class OsmWalkService {
             : DatosLat41.aElementos(cuerpo, vias: _caminables);
         return (jsonEncode(els), els);
       });
-
-  /// Descarga [lote] en una sola consulta (la caja que lo envuelve), lo
-  /// reparte por teselas y lo guarda en disco. Lanza si Overpass falla.
-  Future<Map<Tesela, List<dynamic>>> _descargar(List<Tesela> lote) async {
-    final s = lote.map((t) => t.sur).reduce(math.min);
-    final w = lote.map((t) => t.oeste).reduce(math.min);
-    final n = lote.map((t) => t.norte).reduce(math.max);
-    final e = lote.map((t) => t.este).reduce(math.max);
-    final bb = '$s,$w,$n,$e';
-    final query = """
-[out:json][timeout:25];
-(
-  way["highway"~"^($_highwaysCaminables)\$"]["foot"!~"no|private"]["access"!~"private|no"]($bb);
-  way["building"]($bb);
-);
-out geom qt;
-""";
-    final cuerpo = await _op.consultar(query);
-    final claves = [for (final t in lote) (t.i, t.j)];
-    final reparto = await _repartirEnIsolate(cuerpo, claves);
-    final res = <Tesela, List<dynamic>>{};
-    final dir = await _cacheDir();
-    for (final t in lote) {
-      final els = reparto[t.clave] ?? const [];
-      res[t] = els;
-      if (dir != null) {
-        try {
-          await File('${dir.path}/$_prefijoCache${t.clave}.json')
-              .writeAsString(jsonEncode(els));
-        } catch (_) {}
-      }
-    }
-    return res;
-  }
-
-  static Future<Map<String, List<dynamic>>> _repartirEnIsolate(
-          String cuerpo, List<(int, int)> claves) =>
-      Isolate.run(() => repartir(cuerpo, claves));
-
-  /// Reparte los elementos de una respuesta de Overpass entre las teselas
-  /// pedidas: cada vía va a **todas** las teselas que toca su caja (así una
-  /// calle larga no se pierde en ninguna de ellas).
-  @visibleForTesting
-  static Map<String, List<dynamic>> repartir(
-      String cuerpo, List<(int, int)> claves) {
-    final data = jsonDecode(cuerpo) as Map<String, dynamic>;
-    final teselas = [for (final (i, j) in claves) Tesela(i, j)];
-    final salida = {for (final t in teselas) t.clave: <dynamic>[]};
-    for (final el in (data['elements'] as List? ?? const [])) {
-      final b = (el as Map)['bounds'] as Map?;
-      if (b == null) continue;
-      final s = (b['minlat'] as num).toDouble(),
-          w = (b['minlon'] as num).toDouble(),
-          n = (b['maxlat'] as num).toDouble(),
-          e = (b['maxlon'] as num).toDouble();
-      for (final t in teselas) {
-        if (t.toca(s, w, n, e)) salida[t.clave]!.add(el);
-      }
-    }
-    return salida;
-  }
 
   // --- Caché en disco ---------------------------------------------------
 

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:ruta_sombra/models/geo.dart';
@@ -13,35 +11,6 @@ void main() {
     expect(p.latitude, inInclusiveRange(t.sur, t.norte));
     expect(p.longitude, inInclusiveRange(t.oeste, t.este));
     expect(Tesela.cubriendo(41.380, 2.165, 41.389, 2.177), hasLength(2 * 2));
-  });
-
-  test('repartir: una calle larga va a todas las teselas que cruza', () {
-    final a = const Tesela(8276, 328), b = const Tesela(8276, 329),
-        c = const Tesela(8276, 330);
-    final cuerpo = jsonEncode({
-      'elements': [
-        {
-          'type': 'way', 'id': 1, 'tags': {'highway': 'residential'},
-          'bounds': {
-            'minlat': 41.3820, 'maxlat': 41.3822,
-            'minlon': a.oeste + 0.001, 'maxlon': c.oeste + 0.001,
-          },
-        },
-        {
-          'type': 'way', 'id': 2, 'tags': {'building': 'yes'},
-          'bounds': {
-            'minlat': 41.3820, 'maxlat': 41.3821,
-            'minlon': b.oeste + 0.001, 'maxlon': b.oeste + 0.0012,
-          },
-        },
-      ],
-    });
-    final r = OsmWalkService.repartir(cuerpo, [(a.i, a.j), (b.i, b.j), (c.i, c.j)]);
-    List<int> ids(Tesela t) =>
-        [for (final e in r[t.clave]!) (e as Map)['id'] as int];
-    expect(ids(a), [1]);
-    expect(ids(b), [1, 2]);
-    expect(ids(c), [1]);
   });
 
   test('teselasDelCorredor cubre toda la banda alrededor de la ruta', () {

@@ -62,6 +62,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t download map data. Check your connection and try again.';
 
   @override
+  String get outsideCoverage =>
+      'We don\'t have streets and buildings here yet. Alombra works in Barcelona and about 140 cities across Europe.';
+
+  @override
   String get mapDataUnavailable =>
       'Couldn\'t load the streets and buildings for this area. Please try again in a while.';
 

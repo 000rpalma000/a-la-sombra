@@ -63,6 +63,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de télécharger les données de la carte. Vérifiez votre connexion et réessayez.';
 
   @override
+  String get outsideCoverage =>
+      'Nous n\'avons pas encore les rues et les bâtiments ici. Alombra fonctionne à Barcelone et dans environ 140 villes d\'Europe.';
+
+  @override
   String get mapDataUnavailable =>
       'Impossible de charger les rues et les bâtiments de cette zone. Réessayez dans un moment.';
 

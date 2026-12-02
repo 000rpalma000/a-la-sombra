@@ -16,6 +16,7 @@
   "noRoute": "No walking route found between those points.",
   "nightShortest": "It's night: showing the shortest route.",
   "networkError": "Couldn't download map data. Check your connection and try again.",
+  "outsideCoverage": "We don't have streets and buildings here yet. Alombra works in Barcelona and about 140 cities across Europe.",
   "mapDataUnavailable": "Couldn't load the streets and buildings for this area. Please try again in a while.",
   "statKm": "{value} km",
   "statM": "{value} m",
